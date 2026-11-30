@@ -1,0 +1,23 @@
+.section-title {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.notice {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 0;
+}
+
+.danger-zone {
+  border-color: #d9a29c;
+}
+
+.btn-danger {
+  background: #b3261e;
+  color: #ffffff;
+  border-color: transparent;
+  width: 100%;
+}
