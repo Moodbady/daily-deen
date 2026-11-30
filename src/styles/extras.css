@@ -1,0 +1,121 @@
+/* ---------- شريط التنقل السفلي ---------- */
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  z-index: 5;
+}
+
+.nav-item {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 12px 0;
+  font-weight: 600;
+}
+
+.nav-active {
+  color: var(--accent);
+}
+
+/* ---------- بطاقة الذكر ---------- */
+
+.dhikr-card-wrap {
+  padding: 0;
+  overflow: hidden;
+}
+
+.dhikr-card {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 16px;
+  text-align: center;
+  cursor: pointer;
+  min-height: 220px;
+  justify-content: center;
+}
+
+.dhikr-card:active {
+  background: var(--accent-soft);
+}
+
+.dhikr-text {
+  margin: 0;
+  line-height: 2;
+  font-family: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif;
+}
+
+.dhikr-counter {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+.row-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  padding: 0 16px 16px;
+}
+
+/* ---------- قائمة تقدم المجموعة ---------- */
+
+.dhikr-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dhikr-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9rem;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.dhikr-done {
+  color: var(--accent);
+  text-decoration: line-through;
+}
+
+/* ---------- زر المسبحة ---------- */
+
+.tasbih-button {
+  width: 100%;
+  min-height: 140px;
+  border: none;
+  border-radius: 20px;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: 1.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tasbih-button:active {
+  transform: scale(0.98);
+}
