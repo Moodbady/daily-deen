@@ -1,0 +1,36 @@
+.chips-scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.chips-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.chips-scroll .chip {
+  flex: 0 0 auto;
+}
+
+.dhikr-list li {
+  align-items: flex-start;
+}
+
+.dhikr-name {
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.6;
+}
+
+.dhikr-count {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.dhikr-list {
+  padding-inline-start: 0;
+}
