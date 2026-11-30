@@ -1,13 +1,21 @@
 import { useState } from "react";
 import AdhkarScreen from "./components/AdhkarScreen";
 import HomeScreen from "./components/HomeScreen";
+import MushafScreen from "./components/MushafScreen";
 import SetupScreen from "./components/SetupScreen";
 import type { PrayerSettings } from "./lib/prayerTimes";
 import { loadSettings, saveSettings } from "./lib/storage";
 import "./styles/screens.css";
 import "./styles/extras.css";
+import "./styles/mushaf.css";
 
-type Tab = "home" | "adhkar";
+type Tab = "home" | "adhkar" | "mushaf";
+
+const TABS: { key: Tab; label: string }[] = [
+  { key: "home", label: "الرئيسية" },
+  { key: "adhkar", label: "الذكر" },
+  { key: "mushaf", label: "المصحف" },
+];
 
 export default function App() {
   const [settings, setSettings] = useState<PrayerSettings | null>(() => loadSettings());
@@ -36,25 +44,22 @@ export default function App() {
 
   return (
     <>
-      {tab === "home" ? (
+      {tab === "home" && (
         <HomeScreen settings={settings} onOpenSettings={() => setEditing(true)} />
-      ) : (
-        <AdhkarScreen />
       )}
+      {tab === "adhkar" && <AdhkarScreen />}
+      {tab === "mushaf" && <MushafScreen />}
 
       <nav className="bottom-nav" aria-label="التنقل الرئيسي">
-        <button
-          className={`nav-item ${tab === "home" ? "nav-active" : ""}`}
-          onClick={() => setTab("home")}
-        >
-          الرئيسية
-        </button>
-        <button
-          className={`nav-item ${tab === "adhkar" ? "nav-active" : ""}`}
-          onClick={() => setTab("adhkar")}
-        >
-          الذكر
-        </button>
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            className={`nav-item ${tab === t.key ? "nav-active" : ""}`}
+            onClick={() => setTab(t.key)}
+          >
+            {t.label}
+          </button>
+        ))}
       </nav>
     </>
   );
