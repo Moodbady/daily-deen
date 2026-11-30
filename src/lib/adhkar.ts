@@ -17,7 +17,9 @@ export type DhikrGroupKey =
   | "food"
   | "travel"
   | "distress"
-  | "night";
+  | "night"
+  | "duas"
+  | "prayer";
 
 export interface QuranRef {
   surah: number;
