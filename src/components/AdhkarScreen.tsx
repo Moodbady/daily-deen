@@ -1,7 +1,8 @@
 import { useState } from "react";
 import "../styles/adhkar-v2.css";
-import { ADHKAR_GROUPS, DhikrGroupKey } from "../lib/adhkar";
+import { ADHKAR_GROUPS, Dhikr, DhikrGroupKey } from "../lib/adhkar";
 import { suggestGroup } from "../lib/adhkarTime";
+import { getSurah, hasQuranText } from "../lib/quran";
 import { dayKey } from "../lib/schedule";
 import {
   DhikrProgress,
@@ -14,6 +15,29 @@ import {
 } from "../lib/storage";
 
 type View = "adhkar" | "tasbih";
+
+/** نص الذكر: إما نص مباشر، أو آيات تُقرأ من quran.json */
+function textOf(d: Dhikr): string {
+  if (d.text) return d.text;
+  if (!d.quran) return "";
+  if (!hasQuranText) return "(يظهر النص بعد تحميل نص القرآن)";
+
+  return d.quran
+    .map((r) => {
+      const surah = getSurah(r.surah);
+      if (!surah) return "";
+      return surah.ayahs
+        .filter((a) => a.number >= r.from && a.number <= r.to)
+        .map((a) => a.text)
+        .join(" ");
+    })
+    .filter(Boolean)
+    .join(" ");
+}
+
+function sourceOf(d: Dhikr): string {
+  return d.hisn ? `${d.source} - حصن المسلم رقم ${d.hisn}` : d.source;
+}
 
 export default function AdhkarScreen() {
   const [view, setView] = useState<View>("adhkar");
@@ -110,9 +134,9 @@ function AdhkarView() {
             aria-label={`اضغط للعد. ${doneOf(current.id)} من ${current.target}`}
           >
             <p className="dhikr-text" style={{ fontSize: `${1.4 * fontScale}rem` }}>
-              {current.text}
+              {textOf(current)}
             </p>
-            <p className="muted">{current.source}</p>
+            <p className="muted">{sourceOf(current)}</p>
             <p className="dhikr-counter" dir="ltr" aria-live="polite">
               {doneOf(current.id)} / {current.target}
             </p>
@@ -152,7 +176,7 @@ function AdhkarView() {
             return (
               <li key={d.id} className={complete ? "dhikr-done" : ""}>
                 <span className="dhikr-name">
-                  {index + 1}. {d.text}
+                  {index + 1}. {textOf(d)}
                 </span>
                 <span dir="ltr" className="dhikr-count">
                   {done}/{d.target}
@@ -167,8 +191,8 @@ function AdhkarView() {
         <>
           <div className="sheet-backdrop" onClick={() => setShowDetails(false)} />
           <section className="sheet" role="dialog" aria-label="الحديث والفضل">
-            <p className="sheet-ayah">{current.text}</p>
-            <p className="muted small">المصدر: {current.source}</p>
+            <p className="sheet-ayah">{textOf(current)}</p>
+            <p className="muted small">المصدر: {sourceOf(current)}</p>
             <h2 className="sheet-title">الفضل والتخريج</h2>
             <p className="sheet-body">
               {current.details ?? "لم يُضَف شرح الفضل والتخريج لهذا الذكر بعد، بعد التحقق من مصدره."}
