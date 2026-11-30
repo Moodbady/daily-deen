@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "../styles/adhkar-v2.css";
-import { ADHKAR_GROUPS, Dhikr, DhikrGroupKey } from "../lib/adhkar";
+import { ADHKAR_GROUPS as BASE_GROUPS, Dhikr, DhikrGroupKey } from "../lib/adhkar";
+import { DUA_GROUPS } from "../lib/duas";
 import { suggestGroup } from "../lib/adhkarTime";
 import { getSurah, hasQuranText } from "../lib/quran";
 import { dayKey } from "../lib/schedule";
@@ -13,6 +14,8 @@ import {
   saveTasbih,
   setDhikrCount,
 } from "../lib/storage";
+
+const ADHKAR_GROUPS = [...BASE_GROUPS, ...DUA_GROUPS];
 
 type View = "adhkar" | "tasbih";
 
@@ -36,7 +39,10 @@ function textOf(d: Dhikr): string {
 }
 
 function sourceOf(d: Dhikr): string {
-  return d.hisn ? `${d.source} - حصن المسلم رقم ${d.hisn}` : d.source;
+  const parts: string[] = [];
+  if (d.hisn) parts.push(`حصن المسلم رقم ${d.hisn}`);
+  if (d.source) parts.push(d.source);
+  return parts.join(" - ");
 }
 
 export default function AdhkarScreen() {
