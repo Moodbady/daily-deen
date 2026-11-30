@@ -1,10 +1,13 @@
 import { useState } from "react";
+import "../styles/adhkar-v2.css";
 import { ADHKAR_GROUPS, DhikrGroupKey } from "../lib/adhkar";
+import { suggestGroup } from "../lib/adhkarTime";
 import { dayKey } from "../lib/schedule";
 import {
   DhikrProgress,
   TasbihState,
   loadDhikr,
+  loadSettings,
   loadTasbih,
   saveTasbih,
   setDhikrCount,
@@ -39,20 +42,22 @@ export default function AdhkarScreen() {
   );
 }
 
-/* ---------- الأذكار الموقوتة والمواقف ---------- */
+/* ---------- الأذكار ---------- */
 
 function AdhkarView() {
   const today = dayKey(new Date());
-  const [groupKey, setGroupKey] = useState<DhikrGroupKey>("morning");
+  const [groupKey, setGroupKey] = useState<DhikrGroupKey>(() =>
+    suggestGroup(loadSettings()),
+  );
   const [progress, setProgress] = useState<DhikrProgress>(() => loadDhikr());
   const [lastTapId, setLastTapId] = useState<string | null>(null);
   const [fontScale, setFontScale] = useState(1);
+  const [showDetails, setShowDetails] = useState(false);
 
   const group = ADHKAR_GROUPS.find((g) => g.key === groupKey) ?? ADHKAR_GROUPS[0];
   const counts = progress[today] ?? {};
   const doneOf = (id: string) => counts[id] ?? 0;
 
-  // أول ذكر لم يكتمل بعد في المجموعة الحالية
   const current = group.items.find((d) => doneOf(d.id) < d.target);
 
   function write(id: string, count: number) {
@@ -77,17 +82,20 @@ function AdhkarView() {
     setLastTapId(null);
   }
 
+  function chooseGroup(key: DhikrGroupKey) {
+    setGroupKey(key);
+    setLastTapId(null);
+    setShowDetails(false);
+  }
+
   return (
     <>
-      <div className="chips">
+      <div className="chips chips-scroll">
         {ADHKAR_GROUPS.map((g) => (
           <button
             key={g.key}
             className={`chip ${g.key === groupKey ? "chip-active" : ""}`}
-            onClick={() => {
-              setGroupKey(g.key);
-              setLastTapId(null);
-            }}
+            onClick={() => chooseGroup(g.key)}
           >
             {g.label}
           </button>
@@ -96,12 +104,16 @@ function AdhkarView() {
 
       {current ? (
         <section className="card dhikr-card-wrap">
-          <button className="dhikr-card" onClick={tap} aria-label="اضغط للعد">
+          <button
+            className="dhikr-card"
+            onClick={tap}
+            aria-label={`اضغط للعد. ${doneOf(current.id)} من ${current.target}`}
+          >
             <p className="dhikr-text" style={{ fontSize: `${1.4 * fontScale}rem` }}>
               {current.text}
             </p>
             <p className="muted">{current.source}</p>
-            <p className="dhikr-counter" dir="ltr">
+            <p className="dhikr-counter" dir="ltr" aria-live="polite">
               {doneOf(current.id)} / {current.target}
             </p>
             <p className="muted small">اضغط في أي مكان على البطاقة للعد</p>
@@ -113,6 +125,9 @@ function AdhkarView() {
             </button>
             <button className="btn btn-ghost" onClick={() => setFontScale((s) => Math.min(1.8, s + 0.1))}>
               A+
+            </button>
+            <button className="btn btn-ghost" onClick={() => setShowDetails(true)}>
+              الحديث والفضل
             </button>
             <button className="btn btn-ghost" onClick={undo} disabled={!lastTapId}>
               تراجع عن آخر نقرة
@@ -130,21 +145,42 @@ function AdhkarView() {
 
       <section className="card">
         <p className="muted">تقدم المجموعة</p>
-        <ul className="dhikr-list">
-          {group.items.map((d) => {
+        <ol className="dhikr-list">
+          {group.items.map((d, index) => {
             const done = doneOf(d.id);
             const complete = done >= d.target;
             return (
               <li key={d.id} className={complete ? "dhikr-done" : ""}>
-                <span>{d.text.length > 42 ? `${d.text.slice(0, 42)}...` : d.text}</span>
-                <span dir="ltr">
+                <span className="dhikr-name">
+                  {index + 1}. {d.text}
+                </span>
+                <span dir="ltr" className="dhikr-count">
                   {done}/{d.target}
                 </span>
               </li>
             );
           })}
-        </ul>
+        </ol>
       </section>
+
+      {showDetails && current && (
+        <>
+          <div className="sheet-backdrop" onClick={() => setShowDetails(false)} />
+          <section className="sheet" role="dialog" aria-label="الحديث والفضل">
+            <p className="sheet-ayah">{current.text}</p>
+            <p className="muted small">المصدر: {current.source}</p>
+            <h2 className="sheet-title">الفضل والتخريج</h2>
+            <p className="sheet-body">
+              {current.details ?? "لم يُضَف شرح الفضل والتخريج لهذا الذكر بعد، بعد التحقق من مصدره."}
+            </p>
+            <div className="row-inline">
+              <button className="btn btn-ghost" onClick={() => setShowDetails(false)}>
+                إغلاق
+              </button>
+            </div>
+          </section>
+        </>
+      )}
     </>
   );
 }
@@ -180,7 +216,7 @@ function TasbihView() {
     <>
       <section className="card card-hero">
         <p className="muted">العدد الحالي</p>
-        <p className="countdown" dir="ltr">
+        <p className="countdown" dir="ltr" aria-live="polite">
           {state.count}
         </p>
         {state.target > 0 && (
